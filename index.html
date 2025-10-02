@@ -1,0 +1,783 @@
+replit_final_file>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>محل الأقمشة الملكية - نظام المحاسبة</title>
+    <meta name="description" content="نظام محاسبة متكامل لإدارة محل الأقمشة بالوزن واللون وعدد الأتوب">
+    <meta name="author" content="محل الأقمشة الملكية">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Main Header with Shop Name and Logo -->
+    <header class="main-header">
+        <div class="header-brand">
+            <img id="shopLogo" class="shop-logo" src="" alt="لوجو المحل" style="display: none;">
+            <h1 id="shopNameHeader" class="shop-name">محل الأقمشة الملكية</h1>
+        </div>
+
+        <nav class="main-nav">
+            <div class="nav-dropdown-container">
+                <button class="nav-dropdown-toggle" onclick="toggleNavDropdown()">
+                    <span id="currentPageName">الرئيسية</span>
+                    <i class="fa fa-chevron-down"></i>
+                </button>
+                <ul class="nav-dropdown" id="navDropdown">
+                    <li><a href="#" data-page="dashboard" class="active" onclick="selectPage(this, 'الرئيسية')">
+                        <i class="fa fa-home"></i> الرئيسية
+                    </a></li>
+                    <li><a href="#" data-page="yarn" onclick="selectPage(this, 'الغزل')">
+                        <i class="fa fa-industry"></i> الغزل
+                    </a></li>
+                    <li><a href="#" data-page="inventory" onclick="selectPage(this, 'المخزون')">
+                        <i class="fa fa-boxes"></i> المخزون
+                    </a></li>
+                    <li><a href="#" data-page="dyer" onclick="selectPage(this, 'المصبغة')">
+                        <i class="fa fa-paint-brush"></i> المصبغة
+                    </a></li>
+                    <li><a href="#" data-page="invoices" onclick="selectPage(this, 'الفواتير')">
+                        <i class="fa fa-file-invoice"></i> الفواتير
+                    </a></li>
+                    <li><a href="#" data-page="stores" onclick="selectPage(this, 'كشف حساب')">
+                        <i class="fa fa-file-invoice-dollar"></i> كشف حساب
+                    </a></li>
+                    <li><a href="#" data-page="partners" onclick="selectPage(this, 'المتاجر')">
+                        <i class="fa fa-store"></i> المتاجر
+                    </a></li>
+                    <li><a href="#" data-page="returns-credit" onclick="selectPage(this, 'المرتجع')">
+                        <i class="fa fa-undo"></i> المرتجع
+                    </a></li>
+                    <li><a href="#" data-page="reports" onclick="selectPage(this, 'التقارير')">
+                        <i class="fa fa-chart-bar"></i> التقارير
+                    </a></li>
+                    <li><a href="#" data-page="settings" onclick="selectPage(this, 'الإعدادات')">
+                        <i class="fa fa-cog"></i> الإعدادات
+                    </a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <div class="mobile-overlay" onclick="closeMobileMenu()"></div>
+
+    <main class="main-content" id="mainContent">
+        <!-- Dashboard Page -->
+        <div id="dashboard" class="page active">
+            <h1>لوحة التحكم</h1>
+            <div class="dashboard-cards">
+                <div class="card clickable" data-card="totalInventory">
+                    <h3>إجمالي المخزون</h3>
+                    <p id="totalInventory">0 كجم</p>
+                </div>
+                <div class="card clickable" data-card="todaySales">
+                    <h3>المبيعات اليوم</h3>
+                    <p id="todaySales">0 ج.م</p>
+                </div>
+                <div class="card clickable" data-card="pendingPayments">
+                    <h3>المستحقات</h3>
+                    <p id="pendingPayments">0 ج.م</p>
+                </div>
+                <div class="card clickable" data-card="dailyInvoices">
+                    <h3>الفواتير اليومية</h3>
+                    <p id="dailyInvoices">0</p>
+                </div>
+                <div class="card clickable" data-card="totalStores">
+                    <h3>عدد المتاجر</h3>
+                    <p id="totalStores">0</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Yarn Management Page -->
+        <div id="yarn" class="page">
+            <h1>إدارة الغزل</h1>
+            <div class="yarn-actions">
+                <button onclick="showModal('addYarnPurchaseModal')" class="btn-primary">إضافة مشترى غزل</button>
+                <button onclick="showModal('payYarnDebtModal')" class="btn-secondary">دفع مديونية</button>
+            </div>
+            <div class="yarn-sections">
+                <div class="yarn-section">
+                    <h2>مشتريات الغزل</h2>
+                    <input type="text" id="yarnPurchasesSearch" placeholder="ابحث في مشتريات الغزل..." 
+                           style="width: 100%; padding: 0.75rem; border: 2px solid var(--border-color); border-radius: 8px; margin-bottom: 1rem;"
+                           oninput="searchYarnPurchases(this.value)">
+                    <div class="table-container">
+                        <table id="yarnPurchasesTable">
+                            <thead>
+                                <tr>
+                                    <th>رقم الفاتورة</th>
+                                    <th>التاريخ</th>
+                                    <th>نوع الخامة</th>
+                                    <th>الكمية</th>
+                                    <th>سعر الكيلو</th>
+                                    <th>السعر الإجمالي</th>
+                                    <th>المبلغ المدفوع</th>
+                                    <th>المتبقي</th>
+                                    <th>الحالة</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="yarn-section">
+                    <h2>تسليم للمصبغة</h2>
+                    <div style="display: flex; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap;">
+                        <input type="text" id="yarnToDyerSearch" placeholder="ابحث في التسليمات..." 
+                               style="flex: 1; min-width: 250px; padding: 0.75rem; border: 2px solid var(--border-color); border-radius: 8px;"
+                               oninput="searchYarnToDyer(this.value)">
+                        <button onclick="showModal('addYarnToDyerModal')" class="btn-primary">إضافة تسليم للمصبغة</button>
+                    </div>
+                    <div class="table-container">
+                        <table id="yarnToDyerTable">
+                            <thead>
+                                <tr>
+                                    <th>التاريخ</th>
+                                    <th>اسم المصبغة</th>
+                                    <th>نوع الخامة</th>
+                                    <th>اللون المطلوب</th>
+                                    <th>الكمية</th>
+                                    <th>الحالة</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Inventory Page -->
+        <div id="inventory" class="page">
+            <h1>المخزون</h1>
+            <div class="table-container">
+                <table id="inventoryTable">
+                    <thead>
+                        <tr>
+                            <th>الصنف</th>
+                            <th>اللون</th>
+                            <th>المرحلة</th>
+                            <th>الكمية (كجم)</th>
+                            <th>المصدر</th>
+                            <th>التاريخ</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Dyer Page -->
+        <div id="dyer" class="page">
+            <h1>استلام من المصبغة</h1>
+            <div style="display: flex; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap;">
+                <input type="text" id="dyerReceiptsSearch" placeholder="ابحث في الاستلامات..." 
+                       style="flex: 1; min-width: 250px; padding: 0.75rem; border: 2px solid var(--border-color); border-radius: 8px;"
+                       oninput="searchDyerReceipts(this.value)">
+                <button onclick="showModal('addDyerReceiptModal')" class="btn-primary">إضافة استلام</button>
+            </div>
+            <div class="table-container">
+                <table id="dyerTable">
+                    <thead>
+                        <tr>
+                            <th>اسم المصبغة</th>
+                            <th>التاريخ</th>
+                            <th>الصنف</th>
+                            <th>اللون</th>
+                            <th>المرحلة</th>
+                            <th>الكمية (كجم)</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Invoices Page -->
+        <div id="invoices" class="page">
+            <h1>الفواتير</h1>
+            <div style="display: flex; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap;">
+                <input type="text" id="invoicesSearch" placeholder="ابحث عن فاتورة أو عميل..." 
+                       style="flex: 1; min-width: 250px; padding: 0.75rem; border: 2px solid var(--border-color); border-radius: 8px;"
+                       oninput="searchInvoices(this.value)">
+                <button onclick="showModal('addInvoiceModal')" class="btn-primary">فاتورة جديدة</button>
+            </div>
+            <div class="table-container">
+                <table id="invoicesTable">
+                    <thead>
+                        <tr>
+                            <th>رقم الفاتورة</th>
+                            <th>التاريخ</th>
+                            <th>العميل</th>
+                            <th>الإجمالي</th>
+                            <th>الحالة</th>
+                            <th>طريقة الدفع</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Customer Statement Page -->
+        <div id="stores" class="page">
+            <h1>كشف حساب العملاء</h1>
+            <div class="statement-controls">
+                <div class="search-section">
+                    <div class="form-group">
+                        <label>البحث عن عميل:</label>
+                        <input type="text" id="customerSearch" placeholder="ابحث عن عميل..." oninput="filterCustomerInvoices()">
+                    </div>
+                </div>
+
+                <div class="selection-controls">
+                    <button onclick="selectAllCustomers()" class="btn-secondary">اختيار الكل</button>
+                    <button onclick="clearAllCustomerSelections()" class="btn-secondary">إلغاء الكل</button>
+                    <span class="counter-display">المحدد: <strong id="selectedCount">0</strong></span>
+                    <button onclick="printSelectedCustomers()" id="printSelectedBtn" class="btn-primary" disabled>طباعة المحدد</button>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table id="customerStatementTable">
+                    <thead>
+                        <tr>
+                            <th style="width: 50px;"><input type="checkbox" onchange="toggleAllCustomerCheckboxes(this)"></th>
+                            <th style="width: 100px;">رقم الفاتورة</th>
+                            <th style="width: 150px;">الصنف</th>
+                            <th style="width: 120px;">اللون</th>
+                            <th style="width: 100px;">الوزن</th>
+                            <th style="width: 100px;">السعر</th>
+                            <th style="width: 150px;">اسم العميل</th>
+                            <th style="width: 120px;">الإجمالي</th>
+                            <th style="width: 150px;">الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Stores Page -->
+        <div id="partners" class="page">
+            <h1>المتاجر</h1>
+            <div class="partners-page-header" style="margin-bottom: 2rem;">
+                <button onclick="showModal('addPartnerModal')" class="btn-primary">
+                    <i class="fa fa-plus"></i> إضافة متجر جديد
+                </button>
+            </div>
+
+            <div class="partners-list-section">
+                <h2>المتاجر المضافة</h2>
+                <div id="partnersCards" class="partners-cards">
+                    <!-- Store cards will be loaded here -->
+                </div>
+            </div>
+
+            <!-- قسم العناصر الإضافية -->
+            <div class="extra-items-section">
+                <h2>البضاعة الزائدة والمطلوبة</h2>
+                <div id="extraItemsList" class="extra-items-list">
+                    <!-- Extra items will be loaded here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Returns Page -->
+        <div id="returns-credit" class="page">
+            <h1>المرتجع</h1>
+            <div class="returns-credit-container">
+                <section class="returns-section">
+                    <div class="section-header">
+                        <h2>إرجاع فاتورة</h2>
+                        <div class="returns-form">
+                            <input type="number" id="cancelInvoiceNumber" placeholder="أدخل رقم الفاتورة" class="invoice-input">
+                            <button onclick="searchReturnInvoice()" class="btn-primary">
+                                <i class="fa fa-search"></i> بحث
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- المرتجعات قيد الانتظار -->
+                <section class="returned-items-section" style="margin-top: 2rem;">
+                    <h2>المرتجعات قيد الانتظار</h2>
+                    <div id="returnedItemsCards" class="returned-items-cards">
+                        <!-- Returned items cards will be loaded here -->
+                    </div>
+                </section>
+
+                <!-- الفواتير الملغية -->
+                <section class="cancelled-invoices-section" style="margin-top: 2rem;">
+                    <h2>الفواتير الملغية</h2>
+                    <div class="table-container">
+                        <table id="cancelledInvoicesTable">
+                            <thead>
+                                <tr>
+                                    <th>رقم الفاتورة</th>
+                                    <th>التاريخ</th>
+                                    <th>العميل</th>
+                                    <th>المبلغ</th>
+                                    <th>المصدر</th>
+                                    <th>الحالة</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <!-- Reports Page -->
+        <div id="reports" class="page">
+            <h1>التقارير</h1>
+            <div class="reports-container">
+                <div class="reports-controls">
+                    <div class="date-filter">
+                        <div class="filter-group">
+                            <label>من:</label>
+                            <input type="date" id="reportFromDate">
+                        </div>
+                        <div class="filter-group">
+                            <label>إلى:</label>
+                            <input type="date" id="reportToDate">
+                        </div>
+                        <div class="filter-actions">
+                            <button onclick="generateReport()" class="btn-primary">إنشاء التقرير</button>
+                            <button onclick="printReport()" class="btn-secondary">طباعة</button>
+                        </div>
+                    </div>
+                    <div class="report-options">
+                        <div class="filter-group">
+                            <label>عرض الفواتير:</label>
+                            <select id="invoiceFilterType">
+                                <option value="all">جميع الفواتير</option>
+                                <option value="receipts">استلام المصبغة</option>
+                                <option value="count">عدد الفواتير</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div id="reportContent" class="report-content"></div>
+            </div>
+        </div>
+
+        <!-- Settings Page -->
+        <div id="settings" class="page">
+            <h1>إعدادات المحل</h1>
+            <form id="settingsForm" class="settings-form">
+                <div class="form-group">
+                    <label>اسم المحل:</label>
+                    <input type="text" id="shopName" required>
+                </div>
+                <div class="form-group">
+                    <label>لوجو المحل:</label>
+                    <input type="file" id="shopLogoInput" accept="image/*" onchange="uploadShopLogo(this)">
+                    <div id="logoPreview" style="margin-top: 10px;"></div>
+                </div>
+                <div class="form-group">
+                    <label>تليفون 1:</label>
+                    <input type="text" id="phone1">
+                </div>
+                <div class="form-group">
+                    <label>تليفون 2:</label>
+                    <input type="text" id="phone2">
+                </div>
+                <div class="form-group">
+                    <label>تليفون 3:</label>
+                    <input type="text" id="phone3">
+                </div>
+                <div class="form-group">
+                    <label>العنوان:</label>
+                    <textarea id="address"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>بداية ترقيم الفواتير:</label>
+                    <input type="number" id="invoiceStartNumber" value="1">
+                </div>
+                <div class="form-group">
+                    <label>طرق الدفع المتاحة:</label>
+                    <div id="paymentMethods" class="payment-methods-list">
+                        <!-- Payment methods will be loaded here -->
+                    </div>
+                    <button type="button" onclick="showAddPaymentMethodModal()" class="add-payment-method-btn">
+                        <i class="fa fa-plus"></i>
+                        إضافة طريقة دفع جديدة
+                    </button>
+                </div>
+                <button type="submit" class="btn-primary">حفظ الإعدادات</button>
+                <div class="danger-zone">
+                    <h3>منطقة الخطر</h3>
+                    <button type="button" onclick="clearWebsiteData()" class="btn-danger">محو بيانات الموقع</button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <!-- Modals -->
+    <div id="payYarnDebtModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('payYarnDebtModal')">&times;</span>
+            <h2>دفع مديونية الغزل</h2>
+            <form id="payYarnDebtForm">
+                <div class="form-group">
+                    <label>اختر الفاتورة:</label>
+                    <select id="debtInvoiceSelect" required>
+                        <option value="">اختر الفاتورة</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>المبلغ المدفوع:</label>
+                    <input type="number" step="0.01" id="debtPaymentAmount" required>
+                </div>
+                <button type="submit" class="btn-primary">دفع</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="addYarnPurchaseModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('addYarnPurchaseModal')">&times;</span>
+            <h2>إضافة مشترى غزل</h2>
+            <form id="addYarnPurchaseForm">
+                <div class="form-group">
+                    <label>نوع الخامة:</label>
+                    <input type="text" id="yarnMaterialType" required>
+                </div>
+                <div class="form-group">
+                    <label>الكمية (كجم):</label>
+                    <input type="number" step="0.1" id="yarnQuantity" required>
+                </div>
+                <div class="form-group">
+                    <label>سعر الغزل (للكيلو):</label>
+                    <input type="number" step="0.01" id="yarnUnitPrice" required>
+                </div>
+                <div class="form-group">
+                    <label>السعر الإجمالي:</label>
+                    <input type="number" step="0.01" id="yarnTotalPrice" readonly>
+                </div>
+                <div class="form-group">
+                    <label>المبلغ المدفوع:</label>
+                    <input type="number" step="0.01" id="yarnPaidAmount" required>
+                </div>
+                <button type="submit" class="btn-primary">إضافة</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="addYarnToDyerModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('addYarnToDyerModal')">&times;</span>
+            <h2>تسليم للمصبغة</h2>
+            <form id="addYarnToDyerForm">
+                <div class="form-group">
+                    <label>اسم المصبغة:</label>
+                    <input type="text" id="dyerNameYarn" required>
+                </div>
+                <div class="form-group">
+                    <label>نوع الخامة:</label>
+                    <input type="text" id="yarnMaterial" required>
+                </div>
+                <div class="form-group">
+                    <label>اللون المطلوب:</label>
+                    <input type="text" id="yarnColor" required>
+                </div>
+                <div class="form-group">
+                    <label>المرحلة المطلوبة:</label>
+                    <select id="yarnStage" required>
+                        <option value="">اختر المرحلة</option>
+                        <option value="1">مرحلة 1</option>
+                        <option value="2">مرحلة 2</option>
+                        <option value="3">مرحلة 3</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>الكمية (كجم):</label>
+                    <input type="number" step="0.1" id="yarnToDyerQuantity" required>
+                </div>
+                <div class="form-group">
+                    <label>ملاحظات:</label>
+                    <textarea id="yarnToDyerNotes" placeholder="ملاحظات خاصة بالتسليم (اختياري)"></textarea>
+                </div>
+                <button type="submit" class="btn-primary">إضافة</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="addDyerReceiptModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('addDyerReceiptModal')">&times;</span>
+            <h2>استلام من المصبغة</h2>
+            <form id="addDyerReceiptForm">
+                <div class="form-group">
+                    <label>اسم المصبغة:</label>
+                    <select id="dyerNameSelect" onchange="loadDyerDeliveries()" required>
+                        <option value="">اختر المصبغة</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>اختر الفاتورة:</label>
+                    <select id="dyerDeliverySelect" onchange="fillReceiptFromDelivery()" required>
+                        <option value="">اختر الفاتورة</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>الصنف:</label>
+                    <input type="text" id="dyerProduct" required>
+                </div>
+                <div class="form-group">
+                    <label>اللون:</label>
+                    <input type="text" id="dyerColor" required>
+                </div>
+                <div class="form-group">
+                    <label>المرحلة:</label>
+                    <input type="text" id="dyerStage" readonly required>
+                </div>
+                <div class="form-group">
+                    <label>الكمية (كجم):</label>
+                    <input type="number" step="0.1" id="dyerWeight" required>
+                </div>
+                <div class="form-group">
+                    <label>ملاحظات:</label>
+                    <textarea id="dyerNotes" readonly></textarea>
+                </div>
+                <button type="submit" class="btn-primary">حفظ في المخزون</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="addInvoiceModal" class="modal">
+        <div class="modal-content large">
+            <span class="close" onclick="closeModal('addInvoiceModal')">&times;</span>
+            <h2>فاتورة جديدة</h2>
+            <form id="addInvoiceForm">
+                <div class="form-group">
+                    <label>اسم العميل:</label>
+                    <input type="text" id="customerName" autocomplete="off" required>
+                </div>
+                <div id="invoiceItems">
+                    <h3>البنود</h3>
+                    <div class="invoice-item">
+                        <div class="invoice-item-row">
+                            <div class="form-group">
+                                <label>الصنف:</label>
+                                <input type="text" class="item-product" oninput="checkInventoryStatus(this)" required>
+                            </div>
+                            <div class="form-group">
+                                <label>اللون:</label>
+                                <input type="text" class="item-color" oninput="checkInventoryStatus(this)" required>
+                            </div>
+                            <div class="form-group">
+                                <label>الوزن (كجم/جم):</label>
+                                <input type="number" step="0.001" class="item-weight" oninput="checkInventoryStatus(this)" placeholder="مثال: 2.950" required>
+                            </div>
+                            <div class="form-group">
+                                <label>السعر للكيلو:</label>
+                                <input type="number" step="0.01" class="item-price" oninput="calculateInvoiceTotal()" required>
+                            </div>
+                            <button type="button" onclick="this.parentElement.parentElement.remove(); calculateInvoiceTotal();" class="btn-danger btn-delete-item"><i class="fa fa-trash"></i></button>
+                        </div>
+                        <div class="inventory-alert" style="margin: 0.75rem 0; padding: 0.75rem; border-radius: 8px; font-weight: 600;"></div>
+                    </div>
+                </div>
+                <button type="button" onclick="addInvoiceItem()" class="btn-secondary">إضافة بند</button>
+                <div class="invoice-total">
+                    <strong>الإجمالي: <span id="invoiceTotal">0</span> ج.م</strong>
+                </div>
+                <div class="payment-section">
+                    <h3>طريقة الدفع</h3>
+                    <div id="paymentMethodsContainer" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 1rem;">
+                        <!-- Payment methods will be loaded here -->
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary">إنشاء الفاتورة</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="invoiceViewModal" class="modal">
+        <div class="modal-content large">
+            <span class="close" onclick="closeModal('invoiceViewModal')">&times;</span>
+            <div id="invoiceViewContent"></div>
+        </div>
+    </div>
+
+
+
+    <!-- Inventory View Modal -->
+    <div id="inventoryViewModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('inventoryViewModal')">&times;</span>
+            <div id="inventoryViewContent"></div>
+        </div>
+    </div>
+
+    <!-- Inventory Edit Modal -->
+    <div id="inventoryEditModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('inventoryEditModal')">&times;</span>
+            <div id="inventoryEditContent"></div>
+        </div>
+    </div>
+
+    <!-- Partner Details Modal -->
+    <div id="partnerDetailsModal" class="modal">
+        <div class="modal-content extra-large">
+            <span class="close" onclick="closeModal('partnerDetailsModal')">&times;</span>
+            <div id="partnerDetailsContent"></div>
+        </div>
+    </div>
+
+    <!-- Add Partner Modal -->
+    <div id="addPartnerModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('addPartnerModal')">&times;</span>
+            <h2>إضافة متجر جديد</h2>
+            <form id="addPartnerForm">
+                <div class="form-group">
+                    <label>اسم المتجر:</label>
+                    <input type="text" id="partnerName" required>
+                </div>
+                <div class="form-group">
+                    <label>رقم التليفون:</label>
+                    <input type="text" id="partnerPhone">
+                </div>
+                <div class="form-group">
+                    <label>عنوان المتجر:</label>
+                    <textarea id="partnerAddress"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>سعر الشراء من <span id="partnerNameLabel">المتجر</span>:</label>
+                    <input type="number" step="0.01" id="partnerPrice" required>
+                </div>
+                <button type="submit" class="btn-primary">إضافة المتجر</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Payment Method Modal -->
+    <div id="addPaymentMethodModal" class="modal">
+        <div class="modal-content add-payment-modal-content">
+            <span class="close" onclick="closeModal('addPaymentMethodModal')">&times;</span>
+            <h2>إضافة طريقة دفع جديدة</h2>
+            <form id="addPaymentMethodForm">
+                <div class="form-group">
+                    <label>اسم طريقة الدفع:</label>
+                    <input type="text" id="newPaymentMethodName" placeholder="مثال: فودافون كاش" required>
+                </div>
+                <div class="form-group">
+                    <label>اختر أيقونة:</label>
+                    <div class="payment-icon-selector" id="paymentIconSelector">
+                        <div class="icon-option" data-icon="fa-money-bill-wave" onclick="selectPaymentIcon(this)">
+                            <i class="fa fa-money-bill-wave"></i>
+                        </div>
+                        <div class="icon-option" data-icon="fa-mobile-alt" onclick="selectPaymentIcon(this)">
+                            <i class="fa fa-mobile-alt"></i>
+                        </div>
+                        <div class="icon-option" data-icon="fa-credit-card" onclick="selectPaymentIcon(this)">
+                            <i class="fa fa-credit-card"></i>
+                        </div>
+                        <div class="icon-option" data-icon="fa-wallet" onclick="selectPaymentIcon(this)">
+                            <i class="fa fa-wallet"></i>
+                        </div>
+                        <div class="icon-option" data-icon="fa-university" onclick="selectPaymentIcon(this)">
+                            <i class="fa fa-university"></i>
+                        </div>
+                        <div class="icon-option" data-icon="fa-envelope" onclick="selectPaymentIcon(this)">
+                            <i class="fa fa-envelope"></i>
+                        </div>
+                        <div class="icon-option" data-icon="fa-dollar-sign" onclick="selectPaymentIcon(this)">
+                            <i class="fa fa-dollar-sign"></i>
+                        </div>
+                        <div class="icon-option" data-icon="fa-coins" onclick="selectPaymentIcon(this)">
+                            <i class="fa fa-coins"></i>
+                        </div>
+                        <div class="icon-option" data-icon="fa-hand-holding-usd" onclick="selectPaymentIcon(this)">
+                            <i class="fa fa-hand-holding-usd"></i>
+                        </div>
+                        <div class="icon-option" data-icon="fa-money-check-alt" onclick="selectPaymentIcon(this)">
+                            <i class="fa fa-money-check-alt"></i>
+                        </div>
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary">
+                    <i class="fa fa-check"></i>
+                    إضافة
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- General Delete Confirmation Modal -->
+    <div id="generalDeleteModal" class="delete-data-modal">
+        <div class="delete-data-content">
+            <i class="fa fa-exclamation-triangle warning-icon"></i>
+            <h3>تأكيد الحذف</h3>
+            <p id="deleteMessage">هل أنت متأكد من الحذف؟</p>
+            <p>أدخل الرقم السري للتأكيد</p>
+            <input type="password" id="generalDeleteCode" class="delete-data-input" placeholder="أدخل الرقم السري">
+            <div class="delete-data-buttons">
+                <button onclick="confirmGeneralDelete()" class="btn-danger">
+                    <i class="fa fa-trash-alt"></i>
+                    تأكيد الحذف
+                </button>
+                <button onclick="closeGeneralDeleteModal()" class="btn-secondary">
+                    <i class="fa fa-times"></i>
+                    إلغاء
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Data Confirmation Modal -->
+    <div id="deleteDataModal" class="delete-data-modal">
+        <div class="delete-data-content">
+            <i class="fa fa-exclamation-triangle warning-icon"></i>
+            <h3>⚠️ تحذير خطير</h3>
+            <p>أنت على وشك حذف <strong>جميع بيانات الموقع</strong> نهائياً!</p>
+            <p style="color: var(--danger-color); font-weight: 700;">هذا الإجراء لا يمكن التراجع عنه</p>
+            <p>أدخل الرقم السري للتأكيد</p>
+            <input type="password" id="deleteConfirmationCode" class="delete-data-input" placeholder="أدخل الرقم السري">
+            <div class="delete-data-buttons">
+                <button onclick="confirmDeleteData()" class="btn-danger">
+                    <i class="fa fa-trash-alt"></i>
+                    تأكيد الحذف
+                </button>
+                <button onclick="closeDeleteDataModal()" class="btn-secondary">
+                    <i class="fa fa-times"></i>
+                    إلغاء
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Return Invoice Modal -->
+    <div id="returnInvoiceModal" class="modal">
+        <div class="modal-content large">
+            <span class="close" onclick="closeModal('returnInvoiceModal')">&times;</span>
+            <div id="returnInvoiceContent"></div>
+        </div>
+    </div>
+
+    <!-- Returned Item View Modal -->
+    <div id="returnedItemViewModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('returnedItemViewModal')">&times;</span>
+            <div id="returnedItemViewContent"></div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
+</replit_final_file>
