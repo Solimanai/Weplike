@@ -778,6 +778,30 @@ replit_final_file>
     </div>
 
     <script src="script.js"></script>
+    <!-- مكتبة html2pdf -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<script>
+  window.onload = () => {
+    const element = document.getElementById("invoice");
+
+    // اسم ديناميكي: Invoice_رقم-فاتورة_تاريخ.pdf
+    const invoiceNumber = "001"; // هنا تحط رقم الفاتورة ديناميك
+    const today = new Date();
+    const dateStr = today.getFullYear() + "-" + (today.getMonth()+1) + "-" + today.getDate();
+    const fileName = `Invoice_${invoiceNumber}_${dateStr}.pdf`;
+
+    const opt = {
+      margin: 0.5,
+      filename: fileName,
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: { scale: 2 },
+      jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
+    };
+
+    html2pdf().set(opt).from(element).save();
+  };
+        </script>
 </body>
 </html>
 </replit_final_file>
